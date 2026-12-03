@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Transmisión GPS</title>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+    <h1>Transmitiendo...</h1>
+    <script>
+        const firebaseConfig = { databaseURL: "https://procesion-de-velas-default-rtdb.firebaseio.com/" };
+        firebase.initializeApp(firebaseConfig);
+        const baseDatos = firebase.database();
+
+        navigator.geolocation.watchPosition((position) => {
+            const { latitude, longitude } = position.coords;
+            baseDatos.ref('procesion/ubicacion').set({ lat: latitude, lng: longitude });
+        }, (error) => { alert("Error: " + error.message); }, { enableHighAccuracy: true });
+    </script>
+</body>
+</html>

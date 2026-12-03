@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mapa de Procesión</title>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <style>
+        #mapa { height: 100vh; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div id="mapa"></div>
+
+<script>
+    // 1. Configuración de Firebase (asegúrate de que estos datos sean los tuyos)
+    const firebaseConfig = {
+        databaseURL: "https://visionary-bunny-05968d.netlify.app/"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const baseDatos = firebase.database();
+
+    // 2. Inicializar el mapa
+    const mapa = L.map('mapa').setView([14.6349, -90.5069], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapa);
+
+    // 3. Crear el marcador con Emoji (sin imágenes)
+    const miIcono = L.divIcon({
+        html: '<div style="font-size: 35px;">🕯️</div>',
+        className: '',
+        iconSize: [35, 35],
+        iconAnchor: [17, 35]
+    });
+
+    const marcador = L.marker([0, 0], {icon: miIcono}).addTo(mapa);
+
+    // 4. Escuchar los cambios en tiempo real
+    baseDatos.ref('procesion/ubicacion').on('value', (snap) => {
+        const data = snap.val();
+        if (data) {
+            marcador.setLatLng([data.lat, data.lng]);
+            mapa.setView([data.lat, data.lng], 17);
+        }
+    });
+</script>
+
+</body>
+</html>
